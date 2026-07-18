@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toronto-Mans Translate</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 900px;
+            padding: 30px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #4285f4;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        
+        .translator-box {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .language-section {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        label {
+            font-size: 12px;
+            color: #5f6368;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        select, textarea {
+            padding: 12px;
+            border: 1px solid #dadce0;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 14px;
+            resize: none;
+        }
+        
+        select {
+            margin-bottom: 12px;
+            cursor: pointer;
+            background-color: white;
+        }
+        
+        select:hover {
+            border-color: #c6c6c6;
+        }
+        
+        textarea {
+            height: 200px;
+            border: 1px solid #dadce0;
+            padding: 12px;
+            font-size: 16px;
+        }
+        
+        textarea:focus, select:focus {
+            outline: none;
+            border-color: #4285f4;
+            box-shadow: 0 0 0 3px rgba(66, 133, 244, 0.1);
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 20px 0;
+        }
+        
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-translate {
+            background-color: #4285f4;
+            color: white;
+        }
+        
+        .btn-translate:hover {
+            background-color: #3367d6;
+            box-shadow: 0 2px 8px rgba(66, 133, 244, 0.3);
+        }
+        
+        .btn-clear {
+            background-color: #f8f9fa;
+            color: #3c4043;
+            border: 1px solid #dadce0;
+        }
+        
+        .btn-clear:hover {
+            background-color: #f8f9fa;
+            border-color: #c6c6c6;
+        }
+
+        .language-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 30px;
+        }
+
+        .tab-group {
+            position: relative;
+            display: flex;
+            gap: 20px;
+            border-bottom: 1px solid #dadce0;
+            padding-bottom: 10px;
+            margin-bottom: 16px;
+        }
+        
+        .tab-group {
+            position: relative;
+            display: flex;
+            gap: 20px;
+            border-bottom: 1px solid #dadce0;
+            padding-bottom: 10px;
+        }
+        
+        .tab-btn {
+            background: none;
+            border: none;
+            color: #5f6368;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 10px 0;
+            transition: color 0.2s;
+        }
+        
+        .tab-btn:hover {
+            color: #202124;
+        }
+        
+        .tab-btn.active {
+            color: #4285f4;
+        }
+        
+        .tab-slider {
+            position: absolute;
+            bottom: -10px;
+            height: 3px;
+            background-color: #4285f4;
+            transition: left 0.3s ease, width 0.3s ease;
+        }
+
+        .rainbow-text {
+            /* Define the rainbow gradient colors */
+            background-image: linear-gradient(to right, blue, red, yellow, blue, green, red);
+            
+            /* Clip the background to the text characters */
+            -webkit-background-clip: text;
+            background-clip: text;
+            
+            /* Make the original text color invisible to show the background */
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+            
+            /* Optional: Make it block/inline-block and bold for better visibility */
+            display: inline-block;
+            font-weight: bold;
+            font-size: 3rem;
+        }
+
+        select, textarea {
+            padding: 12px;
+            border: 1px solid #dadce0;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 14px;
+            resize: none;
+            width: 100%;              /* ensure full width */
+            box-sizing: border-box;   /* include padding in width */
+        }
+        
+        select {
+            margin-bottom: 12px;
+            cursor: pointer;
+            background-color: white;
+        }
+        
+        select:hover {
+            border-color: #c6c6c6;
+        }
+        
+        textarea {
+            height: 200px;
+            border: 1px solid #dadce0;
+            padding: 12px;
+            font-size: 16px;
+            padding-right: 48px; /* room for the overlay button */
+        }
+
+        /* Add styles for the overlay clear button */
+        .clear-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(255,255,255,0.9);
+            border: none;
+            color: #666;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 4px;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            z-index: 2;
+        }
+        
+        @media (max-width: 600px) {
+            .translator-box {
+                grid-template-columns: 1fr;
+            }
+            .language-tabs {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div style="background: white; padding: 20px 30px; margin: -30px -30px 30px -30px; border-bottom: 1px solid #dadce0;">
+            <div style="display: flex; align-items: center; gap: 20px; font-size: 24px; font-weight: 600;">
+                <span class="rainbow-text" style="font-size: 24px; font-weight: 600;">Toronto-Mans</span><span style="color: black;">Translate</span>
+            </div>
+        </div>
+        <div class="translator-box">
+            <div class="language-section">
+                <div class="tab-group">
+                    <button class="tab-btn active" data-lang="en" onclick="setSourceLang('en')">English</button>
+                    <button class="tab-btn" data-lang="sl" onclick="setSourceLang('sl')">Toronto-Mans</button>
+                    <div class="tab-slider"></div>
+                </div>
+                <div style="position: relative;">
+                    <textarea id="source-text" placeholder="" style="font-size: 20px;"></textarea>
+                    <button id = "btn-clear" style="position: absolute; top: 8px; right: 8px; background: none; border: none; color: #999; font-size: 20px; cursor: pointer; padding: 0; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;" onclick="clearText()">✕</button>
+                </div>
+            </div>
+            
+            <div class="language-section">
+                <div class="tab-group">
+                    <button class="tab-btn active" data-lang="sl" onclick="setTargetLang('sl')">Toronto-Mans</button>
+                    <button class="tab-btn" data-lang="en" onclick="setTargetLang('en')">English</button>
+                    <div class="tab-slider"></div>
+                </div>
+                <textarea id="target-text" placeholder="Translation" readonly disabled style="font-size: 20px; background-color: #E9EDF2;">This is a test</textarea>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const slangDictionary = {
+            //en    sl
+            'lies': 'cap',
+            'annoying person': 'wasteman',
+            'whats up': 'wagwun',
+            'try hard': 'sweat',
+            'try hards': ['sweaty boys', 'sweats'],
+            'a fight': 'the smoke',
+            'bros': 'fam',
+            'right?': ['a-lie', 'ahlie', 'alie', 'a lie'],
+            'showoff': 'flex',
+            'showing off': 'flexing',
+            'get': 'cop',
+            'got': 'copped',
+            'girl': 'ting',
+            'gonna': 'finna',
+            'lying': 'capping',
+            'really': ['high key', 'high-key', 'low key', 'low-key', 'highkey', 'lowkey'],
+            'allow it': 'llow it',
+            'people': 'mans',
+            'unloyal person': ['hoe', 'thot', 'cyattie', 'battri'],
+            'suspicious': 'sus',
+            'shut': 'nize',
+            'mouth': 'beak',
+            'pissed': 'salty',
+            'obsessing': 'simping',
+            'obsessed person': 'simp',
+            'canadas wonderland': 'land',
+            'meet up': 'link',
+            'snitch': 'snake',
+            'angry': 'cheesed',
+            'crew': 'mandem',
+            'really hungry': 'marved',
+            'damn': 'holay',
+            'jewelry': 'ice',
+            'beat up': 'fold',
+            'see you later': 'dunno',
+            'shoes': 'kicks',
+            'like': 'rate',
+            'square one shopping center': ['square', 'the square'],
+            'bro': ['broski', 'slime'],
+            'yeah i will': 'bet',
+            'player': 'sweeterman',
+            'plan': 'motive',
+            'stupid': 'bean',
+            'dollars': 'bones',
+            'ugly': 'murked',
+            'oh yeah?': 'nyeah',
+            'designer clothes': 'drip',
+            'fortnite': 'epic games',
+        };
+
+        let sourceLang = 'sl';
+        let targetLang = 'en';
+        
+        function setSourceLang(lang) {
+            if (lang === 'sl') {
+                sourceLang = 'sl';
+                targetLang = 'en';
+            }else{
+                sourceLang = 'en';
+                targetLang = 'sl';
+            }
+            updateTabUI('source', sourceLang);
+            updateTabUI('target', targetLang);
+            translate();
+        }
+        
+        function setTargetLang(lang) {
+            if (lang === 'sl') {
+                sourceLang = 'en';
+                targetLang = 'sl';
+            }else{
+                sourceLang = 'sl';
+                targetLang = 'en';
+            }
+            updateTabUI('source', sourceLang);
+            updateTabUI('target', targetLang);
+            translate();
+        }
+        
+        function updateTabUI(type, lang) {
+            const group = type === 'source' ? document.querySelectorAll('.tab-group')[0] : document.querySelectorAll('.tab-group')[1];
+            const buttons = group.querySelectorAll('.tab-btn');
+            const slider = group.querySelector('.tab-slider');
+            
+            buttons.forEach(btn => btn.classList.remove('active'));
+            const activeBtn = group.querySelector(`[data-lang="${lang}"]`);
+            activeBtn.classList.add('active');
+            
+            slider.style.left = activeBtn.offsetLeft + 'px';
+            slider.style.width = activeBtn.offsetWidth + 'px';
+        }
+        
+        function translate() {
+            const sourceText = document.getElementById('source-text').value;
+
+            if (!sourceText.trim()) {
+                document.getElementById("btn-clear").style.display = "none";
+                document.getElementById('target-text').value = '';
+                return;
+            }
+            
+            if (sourceLang === targetLang) {
+                alert('Source and target languages must be different. How did you even do this??');
+                return;
+            }
+            
+            document.getElementById("btn-clear").style.display = "block";
+            let result = translateText(sourceText, sourceLang, targetLang);
+            document.getElementById('target-text').value = result;
+        }
+        
+        function clearText() {
+            document.getElementById('source-text').value = '';
+            document.getElementById('target-text').value = '';
+            document.getElementById("btn-clear").style.display = "none";
+        }
+
+        function matchCapitalization(original, translated) {
+            // ALL CAPS
+            if (original === original.toUpperCase()) {
+                return translated.toUpperCase();
+            }
+
+            // all lowercase
+            if (original === original.toLowerCase()) {
+                return translated.toLowerCase();
+            }
+
+            // Title Case
+            if (
+                original[0] === original[0].toUpperCase() &&
+                original.slice(1) === original.slice(1).toLowerCase()
+            ) {
+                return translated.charAt(0).toUpperCase() + translated.slice(1).toLowerCase();
+            }
+
+            // Mixed capitalization -> leave translation as-is
+            return translated;
+        }
+
+       function translateText(text, sourceLang, targetLang) {
+            const words = text.split(/\s+/);
+            const translated = [];
+
+            let dictionary;
+
+            if (sourceLang === "en" && targetLang === "sl") {
+                // Use the original dictionary
+                dictionary = slangDictionary;
+            } else {
+                // Build reverse dictionary
+                dictionary = {};
+
+                for (const [english, slang] of Object.entries(slangDictionary)) {
+                    if (Array.isArray(slang)) {
+                        slang.forEach(s => {
+                            dictionary[s.toLowerCase()] = english;
+                        });
+                    } else {
+                        dictionary[slang.toLowerCase()] = english;
+                    }
+                }
+            }
+
+            let i = 0;
+
+            while (i < words.length) {
+
+                // Try matching a 2-word phrase first
+                if (i + 1 < words.length) {
+                    const phraseOriginal = words[i] + " " + words[i + 1];
+                    const phraseLower = phraseOriginal.toLowerCase();
+
+                    if (dictionary[phraseLower]) {
+
+                        let result = dictionary[phraseLower];
+
+                        // English -> Slang: use first spelling if there are multiple
+                        if (Array.isArray(result)) {
+                            result = result[0];
+                        }
+
+                        translated.push(
+                            matchCapitalization(phraseOriginal, result)
+                        );
+
+                        i += 2;
+                        continue;
+                    }
+                }
+
+                // Fall back to single word
+                const original = words[i];
+                const lower = original.toLowerCase();
+
+                let result = dictionary[lower];
+
+                // English -> Slang: use first spelling if there are multiple
+                if (Array.isArray(result)) {
+                    result = result[0];
+                }
+
+                translated.push(
+                    matchCapitalization(original, result || original)
+                );
+
+                i++;
+            }
+
+            return translated.join(" ");
+        }
+        
+        // Initialize sliders on load
+        document.addEventListener('DOMContentLoaded', () => {
+            updateTabUI('source', 'sl');
+            updateTabUI('target', 'en');
+        });
+
+        //Add listener for translate function
+        document.getElementById("btn-clear").style.display = "none";
+        document.getElementById("source-text").addEventListener('input', translate)
+        translate();
+    </script>
+    
+</body>
+</html>
