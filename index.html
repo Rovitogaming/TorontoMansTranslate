@@ -242,6 +242,59 @@
             border-radius: 4px;
             z-index: 2;
         }
+
+        .highlight,
+        textarea{
+            width:100%;
+            height:220px;
+            font-size:20px;
+            font-family:Arial;
+            line-height:1.5;
+            padding:10px;
+            box-sizing:border-box;
+            white-space:pre-wrap;
+            word-wrap:break-word;
+        }
+
+        .highlight{
+            position:absolute;
+            top:0;
+            left:0;
+            border:1px solid #888;
+            color:transparent;
+            pointer-events:none;
+            overflow:hidden;
+        }
+
+        .highlight .bad{
+            text-decoration:underline wavy red;
+        }
+
+        textarea{
+            position:relative;
+            background:transparent;
+            color:black;
+            resize:none;
+            border:1px solid #888;
+        }
+
+        .popup{
+            position:absolute;
+            background:white;
+            border:1px solid #888;
+            box-shadow:0 2px 10px rgba(0,0,0,.25);
+            display:none;
+            padding:5px;
+            cursor:pointer;
+        }
+
+        .popup div{
+            padding:5px 12px;
+        }
+
+        .popup div:hover{
+            background:#eee;
+        }
         
         @media (max-width: 600px) {
             .translator-box {
@@ -268,7 +321,9 @@
                     <div class="tab-slider"></div>
                 </div>
                 <div style="position: relative;">
+                    <div class="highlight" id="highlight"></div>
                     <textarea id="source-text" placeholder="" style="font-size: 20px;"></textarea>
+                    <div class="popup" id="popup"></div>
                     <button id = "btn-clear" style="position: absolute; top: 8px; right: 8px; background: none; border: none; color: #999; font-size: 20px; cursor: pointer; padding: 0; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;" onclick="clearText()">✕</button>
                 </div>
             </div>
@@ -288,6 +343,7 @@
         const slangDictionary = {
             //en    sl
             'lies': 'cap',
+            'toronto man': 't dot',
             'annoying person': ['wasteman', "wasteyute"],
             'whats up': 'wagwun',
             'try hard': 'sweat',
@@ -297,15 +353,15 @@
             'right?': ['a-lie', 'ahlie', 'alie', 'a lie'],
             'showoff': 'flex',
             'showing off': 'flexing',
-            'get': 'cop',
-            'got': 'copped',
+            'get': ['cop', 'bag'],
+            'got': ['copped', 'bagged'],
             'girl': 'ting',
             'gonna': 'finna',
             'lying': 'capping',
             'literally': ['high key', 'high-key', 'low key', 'low-key', 'highkey', 'lowkey'],
             'allow it': 'llow it',
             'people': 'mans',
-            'unloyal person': ['hoe', 'thot', 'cyattie', 'battri'],
+            'unloyal person': ['hoe', 'thot', 'cyattie', 'battri', "telly ting", "ran threw", "for the streets"],
             'suspicious': 'sus',
             'shut': 'nize',
             'mouth': 'beak',
@@ -320,7 +376,7 @@
             'really hungry': 'marved',
             'damn': 'holay',
             'jewelry': 'ice',
-            'beat up': 'fold',
+            'beat up': ['fold', "jumped"],
             'see you later': 'dunno',
             'shoes': 'kicks',
             'like': 'rate',
@@ -331,7 +387,7 @@
             'plan': 'motive',
             'stupid': 'bean',
             'dollars': 'bones',
-            'ugly': ['murked', 'chopped'],
+            'ugly': ['murked', 'chopped', "beat"],
             'oh yeah?': 'nyeah',
             'designer clothes': 'drip',
             'fortnite': 'epic games',
@@ -340,23 +396,58 @@
             'goes on': 'gwan',
             'punch in the face': 'defaz',
             'punch': 'box',
-            'person': 'yute',
+            'person': ['yute'],
             'friend': ['crodie', 'cro', 'brodie'],
             'significant other(s)' : 'huz',
             'good': ['blessed', 'bless'],
             'girls' : 'gyaldem',
-            'gun': 'mawcheen',
+            'gun': ['mawcheen', "strap"],
+            'money' : ["bands", "stacks"],
+            "stab someone" : "shank",
             'no way' : "word",
             "yeah right" : ['nyeah ehh', 'nyeah', 'nyeah eh'],
             "weird": "bucktee",
             "loser" : "burger",
             "desperate": "dess",
             "really": "bare",
-            "expose me": "xposmi"
+            "expose me": "xposmi",
+            "honestly": "two twos",
+            'house': ["the telly", "trap"],
+            "party" : "getty",
+            "marijuana" : ["bud", "flower", "ganja", "dank", "tree"],
+            "cocaine": ["stove", "blow"],
+            "kills" : "notches",
+            "arrive": "reach",
+            "already done": "dun know",
+            "meet up": "link up",
+            "chilling": "mossin",
+            "!": "styll",
+            "smoking weed": "balling up",
+            "cigarette": "dart",
+            "crazy": ["mazza", "mod", "moving mad"],
+            "bad man" : "badman",
+            "attractive girl" : "bitty",
+            "rob" : "run your pockets",
+            "excited": "gassed up",
+            "tired": "gassed",
+            "easy": "baby food",
+            "blow job": ["top", "head", "neck", "brain", "throat", "wozzles"],
+            "dirty": "dutty",
+            "high": ["fried", "baked", "stoned"],
+            "exciting": "live",
+            "easy to get": "cookies",
+            "ruined": "moshup",
+            "upset": "vexxed",
+            "for real": "on bro",
+            "mad/confronted": "pressed",
+            "gonna work out": "green",
+            "worked out": "greened",
         };
 
         let sourceLang = 'sl';
         let targetLang = 'en';
+
+        let dictionary;
         
         function setSourceLang(lang) {
             if (lang === 'sl') {
@@ -449,8 +540,6 @@
             const words = text.split(/\s+/);
             const translated = [];
 
-            let dictionary;
-
             if (sourceLang === "en" && targetLang === "sl") {
                 // Use the original dictionary
                 dictionary = slangDictionary;
@@ -527,6 +616,250 @@
         document.getElementById("btn-clear").style.display = "none";
         document.getElementById("source-text").addEventListener('input', translate)
         translate();
+
+        //Autocorrect
+        const textarea = document.getElementById("source-text");
+        const highlight = document.getElementById("highlight");
+        const popup = document.getElementById("popup");
+
+        function levenshtein(a, b) {
+            a = a.toLowerCase();
+            b = b.toLowerCase();
+
+            const matrix = Array.from({ length: b.length + 1 }, () => []);
+
+            for (let i = 0; i <= b.length; i++)
+                matrix[i][0] = i;
+
+            for (let j = 0; j <= a.length; j++)
+                matrix[0][j] = j;
+
+            for (let i = 1; i <= b.length; i++) {
+                for (let j = 1; j <= a.length; j++) {
+
+                    const cost = a[j - 1] === b[i - 1] ? 0 : 1;
+
+                    matrix[i][j] = Math.min(
+                        matrix[i - 1][j] + 1,      // deletion
+                        matrix[i][j - 1] + 1,      // insertion
+                        matrix[i - 1][j - 1] + cost // substitution
+                    );
+                }
+            }
+
+            return matrix[b.length][a.length];
+        }
+
+        function getWordCharPositions(text) {
+
+            const positions = [];
+
+            const regex = /\S+/g;
+            let match;
+
+            while ((match = regex.exec(text)) !== null) {
+                positions.push({
+                    word: match[0],
+                    start: match.index,
+                    end: match.index + match[0].length
+                });
+            }
+
+            return positions;
+        }
+
+        function findSuggestion(words, clickedIndex) {
+            const keys = Object.keys(dictionary);
+
+            let best = null;
+            let bestDistance = Infinity;
+
+            // Check 3-word phrases
+            for (let start = Math.max(0, clickedIndex - 2);
+                start <= clickedIndex;
+                start++) {
+
+                for (let length = 3; length >= 2; length--) {
+
+                    if (start + length > words.length)
+                        continue;
+
+                    // Phrase must include the clicked word
+                    if (clickedIndex < start || clickedIndex >= start + length)
+                        continue;
+
+                    const phrase = words.slice(start, start + length).join(" ");
+
+                    for (const key of keys) {
+
+                        const d = levenshtein(
+                            phrase.toLowerCase(),
+                            key.toLowerCase()
+                        );
+
+                        if (d < bestDistance && d <= 2) {
+                            bestDistance = d;
+                            best = {
+                                type: "phrase",
+                                original: phrase,
+                                replacement: key,
+                                start: start,
+                                end: start + length - 1,
+                                charStart: 0,
+                                charEnd: 0
+                            };
+                            const positions = getWordCharPositions(textarea.value);
+
+                            if (positions){
+                            const charStart = positions[best.start].start;
+                            const charEnd = positions[best.end].end;
+
+                            best.charStart = charStart;
+                            best.charEnd = charEnd;
+                        }
+                        }
+                    }
+                }
+            }
+
+            // Fall back to single word
+            if (!best) {
+
+                const word = words[clickedIndex];
+
+                for (const key of keys) {
+
+                    if (key.includes(" "))
+                        continue;
+
+                    const d = levenshtein(word, key);
+
+                    if (d < bestDistance && d <= 2) {
+
+                        bestDistance = d;
+
+                        best = {
+                            type: "word",
+                            original: word,
+                            replacement: key,
+                            start: clickedIndex,
+                            end: clickedIndex,
+                            charStart: 0,
+                            charEnd: 0
+                        };
+                        const positions = getWordCharPositions(textarea.value);
+                        
+                        if (positions){
+                            const charStart = positions[best.start].start;
+                            const charEnd = positions[best.end].end;
+
+                            best.charStart = charStart;
+                            best.charEnd = charEnd;
+                        }
+                           
+                    }
+                }
+            }
+
+            return best;
+        }
+
+        function escapeHTML(str){
+            return str.replace(/</g,"&lt;").replace(/>/g,"&gt;");
+        }
+
+        function render(){
+
+            const words = textarea.value.split(/\s+/);
+            let html = "";
+
+            for (let i = 0; i < words.length; i++) {
+                
+                const suggestion = findSuggestion(words, i);
+                console.log(suggestion)
+                
+                if (
+                    suggestion &&
+                    suggestion.original.replace(/\s/g, '') !== suggestion.replacement.replace(/\s/g, '')
+                ) {
+                    html += `<span class="bad">${words[i]}</span> `;
+                } else {
+                    html += words[i] + " ";
+                }
+
+            }
+
+            highlight.innerHTML = html;
+            highlight.scrollTop = textarea.scrollTop;
+        }
+
+        if (textarea.length >= 1){
+            render();
+        }
+        
+
+        textarea.addEventListener("input",render);
+
+        textarea.addEventListener("scroll",()=>{
+            highlight.scrollTop = textarea.scrollTop;
+        });
+
+        textarea.addEventListener("contextmenu",(e)=>{
+
+            e.preventDefault();
+
+            const pos = textarea.selectionStart;
+
+            const text = textarea.value;
+
+            let start = pos;
+            while(start>0 && /\w/.test(text[start-1]))
+                start--;
+
+            let end = pos;
+            while(end<text.length && /\w/.test(text[end]))
+                end++;
+
+            const word = text.substring(start,end);
+            words = textarea.value.split(/\s+/);
+            let selectedWordIndex = words.indexOf(word);
+            console.log(selectedWordIndex)
+            const suggestion = findSuggestion(words, selectedWordIndex);
+
+
+            if(!suggestion){
+                popup.style.display="none";
+                return;
+            }
+
+            popup.innerHTML = `<div>${suggestion.replacement}</div>`;
+
+            popup.style.left = e.offsetX+"px";
+            popup.style.top = e.offsetY+"px";
+            popup.style.display="block";
+
+            popup.firstChild.onclick=()=>{
+                
+                console.log(start)
+                console.log(end)
+
+                textarea.value =
+                    text.substring(0,suggestion.charStart)+
+                    suggestion.replacement+
+                    text.substring(suggestion.charEnd);
+
+                popup.style.display="none";
+                translate();
+                render();
+            };
+
+        });
+
+        document.addEventListener("click",(e)=>{
+            if(!popup.contains(e.target))
+                popup.style.display="none";
+        });
+
     </script>
     
 </body>
