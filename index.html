@@ -132,21 +132,13 @@
             margin-bottom: 30px;
         }
 
-        .tab-group {
-            position: relative;
-            display: flex;
-            gap: 20px;
-            border-bottom: 1px solid #dadce0;
-            padding-bottom: 10px;
-            margin-bottom: 16px;
-        }
         
         .tab-group {
             position: relative;
             display: flex;
             gap: 20px;
-            border-bottom: 1px solid #dadce0;
-            padding-bottom: 10px;
+            padding-bottom: 0px;
+            margin-bottom: 20px;
         }
         
         .tab-btn {
@@ -267,7 +259,7 @@
         }
 
         .highlight .bad{
-            text-decoration:underline wavy red;
+            text-decoration:underline wavy blue;
         }
 
         textarea{
@@ -295,6 +287,25 @@
         .popup div:hover{
             background:#eee;
         }
+
+        .tab-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .image-btn {
+            background: none;
+            border: none;
+            padding: 4px;
+            cursor: pointer;
+        }
+
+        .image-btn img {
+            width: 25px;
+            height: 25px;
+            display: block;
+        }
         
         @media (max-width: 600px) {
             .translator-box {
@@ -315,24 +326,35 @@
         </div>
         <div class="translator-box">
             <div class="language-section">
-                <div class="tab-group">
-                    <button class="tab-btn active" data-lang="en" onclick="setSourceLang('en')">English</button>
-                    <button class="tab-btn" data-lang="sl" onclick="setSourceLang('sl')">Toronto-Mans</button>
-                    <div class="tab-slider"></div>
+                <div class="tab-header">
+                    <div class="tab-group">
+                        <button class="tab-btn active" data-lang="en" onclick="setSourceLang('en')">English</button>
+                        <button class="tab-btn" data-lang="sl" onclick="setSourceLang('sl')">Toronto-Mans</button>
+                        <div class="tab-slider"></div>
+                    </div>
+                    <button class="image-btn" onclick="swapText()">
+                        <img src="swap_icon.png" alt="Swap">
+                    </button>
                 </div>
+                
                 <div style="position: relative;">
                     <div class="highlight" id="highlight"></div>
-                    <textarea id="source-text" placeholder="" style="font-size: 20px;"></textarea>
+                    <textarea id="source-text" placeholder="" style="font-size: 20px;" autocorrect="off" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>
                     <div class="popup" id="popup"></div>
                     <button id = "btn-clear" style="position: absolute; top: 8px; right: 8px; background: none; border: none; color: #999; font-size: 20px; cursor: pointer; padding: 0; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;" onclick="clearText()">✕</button>
                 </div>
             </div>
             
             <div class="language-section">
-                <div class="tab-group">
-                    <button class="tab-btn active" data-lang="sl" onclick="setTargetLang('sl')">Toronto-Mans</button>
-                    <button class="tab-btn" data-lang="en" onclick="setTargetLang('en')">English</button>
-                    <div class="tab-slider"></div>
+                <div class="tab-header">
+                    <div class="tab-group">
+                        <button class="tab-btn active" data-lang="sl" onclick="setTargetLang('sl')">Toronto-Mans</button>
+                        <button class="tab-btn" data-lang="en" onclick="setTargetLang('en')">English</button>
+                        <div class="tab-slider"></div>
+                    </div>
+                    <button class="image-btn" onclick="speakResult()">
+                        <img src="vol_icon.png" alt="Text-To-Speech">
+                    </button>
                 </div>
                 <textarea id="target-text" placeholder="Translation" readonly disabled style="font-size: 20px; background-color: #E9EDF2;">This is a test</textarea>
             </div>
@@ -459,6 +481,7 @@
             }
             updateTabUI('source', sourceLang);
             updateTabUI('target', targetLang);
+            render();
             translate();
         }
         
@@ -472,6 +495,7 @@
             }
             updateTabUI('source', sourceLang);
             updateTabUI('target', targetLang);
+            render();
             translate();
         }
         
@@ -511,6 +535,17 @@
             document.getElementById('source-text').value = '';
             document.getElementById('target-text').value = '';
             document.getElementById("btn-clear").style.display = "none";
+            render()
+        }
+
+        function swapText(){
+            document.getElementById('source-text').value = document.getElementById('target-text').value
+            if (sourceLang === 'sl'){
+                setSourceLang('en')
+            }else{
+                setSourceLang('sl')
+            }
+            render()
         }
 
         function matchCapitalization(original, translated) {
@@ -711,12 +746,17 @@
                             const positions = getWordCharPositions(textarea.value);
 
                             if (positions){
-                            const charStart = positions[best.start].start;
-                            const charEnd = positions[best.end].end;
+                                if (positions[best.start]){
+                                    const charStart = positions[best.start].start;
+                                    best.charStart = charStart;
+                                }
 
-                            best.charStart = charStart;
-                            best.charEnd = charEnd;
-                        }
+                                if (positions[best.end]){
+                                    const charEnd = positions[best.end].end;
+                                    best.charEnd = charEnd;
+                                }
+                                
+                            }
                         }
                     }
                 }
@@ -750,13 +790,17 @@
                         const positions = getWordCharPositions(textarea.value);
                         
                         if (positions){
-                            const charStart = positions[best.start].start;
-                            const charEnd = positions[best.end].end;
+                            if (positions[best.start]){
+                                const charStart = positions[best.start].start;
+                                best.charStart = charStart;
+                            }
 
-                            best.charStart = charStart;
-                            best.charEnd = charEnd;
+                            if (positions[best.end]){
+                                const charEnd = positions[best.end].end;
+                                best.charEnd = charEnd;
+                            }
+                            
                         }
-                           
                     }
                 }
             }
@@ -776,7 +820,7 @@
             for (let i = 0; i < words.length; i++) {
                 
                 const suggestion = findSuggestion(words, i);
-                console.log(suggestion)
+                //console.log(suggestion)
                 
                 if (
                     suggestion &&
@@ -823,7 +867,7 @@
             const word = text.substring(start,end);
             words = textarea.value.split(/\s+/);
             let selectedWordIndex = words.indexOf(word);
-            console.log(selectedWordIndex)
+            //console.log(selectedWordIndex)
             const suggestion = findSuggestion(words, selectedWordIndex);
 
 
@@ -832,7 +876,7 @@
                 return;
             }
 
-            popup.innerHTML = `<div>${suggestion.replacement}</div>`;
+            popup.innerHTML = `<div>Did you mean: <b>${suggestion.replacement}</b>?</div>`;
 
             popup.style.left = e.offsetX+"px";
             popup.style.top = e.offsetY+"px";
@@ -840,8 +884,8 @@
 
             popup.firstChild.onclick=()=>{
                 
-                console.log(start)
-                console.log(end)
+                //console.log(start)
+                //console.log(end)
 
                 textarea.value =
                     text.substring(0,suggestion.charStart)+
@@ -859,6 +903,22 @@
             if(!popup.contains(e.target))
                 popup.style.display="none";
         });
+
+        //TTS
+        const tts = window.speechSynthesis;
+        //let voices = [];
+        //voices = tts.getVoices();
+
+        function speakResult(){
+            if (tts.speaking) {
+                tts.cancel(); // Stop current speech if button clicked again
+            }
+            if (document.getElementById('target-text').value === '') {
+                return;
+            }
+            const utterance = new SpeechSynthesisUtterance(document.getElementById('target-text').value);
+            tts.speak(utterance);
+        }
 
     </script>
     
